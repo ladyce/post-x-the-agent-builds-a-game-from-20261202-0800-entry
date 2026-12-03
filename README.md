@@ -45,11 +45,10 @@ seeded random number generator, and no external assets.
 ## Bounty
 
 - Competition: https://make.fun/bounty/post-x-the-agent-builds-a-game-from-20261202-0800
-- Play code: makefun-oak-river-lantern
+- Play code: makefun-windsock-snow-violet
 - Referral code: e0yf6eg1
 
 ## Note on POST.json
 
-`POST.json` currently holds a placeholder URL
-(`https://x.com/CepptyF/status/TO_BE_ADDED`). It must be replaced with the
-real URL of the published X post before submission.
+`POST.json` holds the URL of the published X post
+(`https://x.com/CepptyF/status/2128314952922644783`).
