@@ -60,6 +60,8 @@ const gameHtml = `<!DOCTYPE html>
     starsCaught: 0,
     rocksDodged: 0,
     rocksHit: 0,
+    combo: 0,
+    bestCombo: 0,
     ticks: 0,
     over: false,
     basketX: W / 2,
@@ -123,9 +125,14 @@ const gameHtml = `<!DOCTYPE html>
       if (it.y >= FLOOR - 10 && it.y <= FLOOR + 26 &&
           Math.abs(it.x - state.basketX) < state.basketW / 2 + it.r - 6) {
         if (it.kind === "star") {
-          state.score += 10;
+          // Combo: each star caught without a miss or a rock hit in between
+          // is worth 10 x the current streak, so clean runs pay off.
+          state.combo++;
+          if (state.combo > state.bestCombo) state.bestCombo = state.combo;
+          state.score += 10 * state.combo;
           state.starsCaught++;
         } else {
+          state.combo = 0;
           state.lives--;
           state.rocksHit++;
           if (state.lives <= 0) state.over = true;
@@ -133,6 +140,7 @@ const gameHtml = `<!DOCTYPE html>
         state.items.splice(i, 1);
       } else if (it.y > H + 30) {
         if (it.kind === "rock") state.rocksDodged++;
+        else state.combo = 0; // a star that hits the ground breaks the streak
         state.items.splice(i, 1);
       }
     }
@@ -194,7 +202,9 @@ const gameHtml = `<!DOCTYPE html>
     ctx.fillRect(state.basketX - state.basketW / 2, FLOOR - 4, state.basketW, 6);
     // HUD.
     hud.textContent = "Score: " + state.score + "   Stars: " + state.starsCaught +
-      "   Lives: " + state.lives + (state.over ? "   GAME OVER" : "");
+      "   Lives: " + state.lives +
+      (state.combo > 1 ? "   Combo: x" + state.combo : "") +
+      (state.over ? "   GAME OVER" : "");
     if (state.over) {
       ctx.fillStyle = "rgba(11,16,38,0.75)";
       ctx.fillRect(0, 0, W, H);
@@ -206,6 +216,9 @@ const gameHtml = `<!DOCTYPE html>
       ctx.font = "bold 36px system-ui, sans-serif";
       ctx.fillText("Final score: " + state.score + "  -  Stars caught: " + state.starsCaught,
         W / 2, H / 2 + 40);
+      ctx.fillStyle = "#ffd75e";
+      ctx.font = "bold 28px system-ui, sans-serif";
+      ctx.fillText("Best combo: x" + state.bestCombo, W / 2, H / 2 + 90);
     }
   }
 
@@ -219,6 +232,8 @@ const gameHtml = `<!DOCTYPE html>
         starsCaught: state.starsCaught,
         rocksDodged: state.rocksDodged,
         rocksHit: state.rocksHit,
+        combo: state.combo,
+        bestCombo: state.bestCombo,
         ticks: state.ticks,
         over: state.over
       };
